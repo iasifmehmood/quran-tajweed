@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    image: quran-words:latest
+    container_name: quran-words
+    ports:
+      - "9000:3000"
+    environment:
+      # Key required to replace the data through "Update data" in the app.
+      # Set it in the .env file next to this file. If empty, uploading is disabled.
+      UPLOAD_KEY: ${UPLOAD_KEY:-}
+    volumes:
+      # Holds "Comparative Study of Words Database.xlsx", the generated words.db
+      # and backups/ of workbooks replaced by uploads.
+      - ./data:/app/data
+    restart: unless-stopped

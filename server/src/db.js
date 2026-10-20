@@ -1,0 +1,57 @@
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const DATA_DIR = process.env.DATA_DIR || path.resolve(import.meta.dirname, '../../data');
+export const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'words.db');
+export const XLSX_PATH =
+  process.env.XLSX_PATH || path.join(DATA_DIR, 'Comparative Study of Words Database.xlsx');
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS meta (
+  key   TEXT PRIMARY KEY,
+  value TEXT
+);
+
+-- One row per numbered word group ("Serial#" row in the sheet).
+-- Text columns hold the cell text exactly as Excel displays it.
+CREATE TABLE IF NOT EXISTS groups (
+  id            INTEGER PRIMARY KEY,
+  serial        TEXT,
+  word_english  TEXT,
+  word_urdu     TEXT,
+  assigned_to   TEXT,
+  date_assigned TEXT,
+  sheet_row     INTEGER NOT NULL,
+  english_norm  TEXT,
+  urdu_norm     TEXT
+);
+
+-- One row per Arabic word row inside a group.
+CREATE TABLE IF NOT EXISTS words (
+  id               INTEGER PRIMARY KEY,
+  group_id         INTEGER NOT NULL REFERENCES groups(id),
+  position         INTEGER NOT NULL,
+  sheet_row        INTEGER NOT NULL,
+  arabic           TEXT,
+  root             TEXT,
+  reference        TEXT,
+  translation_urdu TEXT,
+  translation_eng  TEXT,
+  raw_json         TEXT NOT NULL,   -- every non-empty cell A..Z of the row, verbatim
+  arabic_norm      TEXT,
+  root_norm        TEXT,
+  refs_norm        TEXT,            -- ",2:67,3:4," for exact reference lookups
+  trans_norm       TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_words_group ON words(group_id, position);
+`;
+
+export function openDb() {
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  const db = new DatabaseSync(DB_PATH);
+  db.exec('PRAGMA journal_mode = WAL;');
+  db.exec(SCHEMA);
+  return db;
+}
