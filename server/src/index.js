@@ -77,11 +77,11 @@ app.post('/api/report', async (req, res, next) => {
   }
 });
 
-// Same selection as the Excel report, as JSON, for the browser to draw the JPG.
+// Same selection as the Excel report, as JSON, for the report cart preview.
 app.post('/api/report/data', (req, res) => {
   const r = resolveReport(req, res);
   if (!r) return;
-  res.json({ date: dateParts(r.date), groups: r.ordered.map((g) => ({ word_urdu: g.word_urdu, words: g.words })) });
+  res.json({ date: dateParts(r.date), groups: r.ordered.map((g) => ({ id: g.id, serial: g.serial, word_urdu: g.word_urdu, words: g.words })) });
 });
 
 if (fs.existsSync(CLIENT_DIST)) {

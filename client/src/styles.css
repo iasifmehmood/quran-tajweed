@@ -716,3 +716,260 @@ button {
     font-size: 16px;
   }
 }
+
+/* Report cart */
+.cart {
+  width: min(560px, calc(100vw - 24px));
+  max-height: 88vh;
+}
+
+.cart[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-body {
+  overflow: auto;
+  padding: 10px 14px;
+  flex: 1;
+}
+
+.cart-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.cart-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.cart-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cart-no {
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 1.5em;
+}
+
+.cart-title {
+  flex: 1;
+  font-size: 20px;
+}
+
+.cart-remove {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--red);
+  padding: 3px 10px;
+  font-size: 13px;
+}
+
+.cart-words {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 18px;
+}
+
+.cart-words li {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+  padding: 2px 0;
+  border-top: 1px dashed var(--line);
+}
+
+.cart-ref {
+  direction: ltr;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.cart-root {
+  text-align: left;
+  color: var(--muted);
+}
+
+.cart-loading {
+  color: var(--muted);
+  font-size: 13px;
+  padding-top: 4px;
+}
+
+.cart-actions {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* Report bar: cart button, date chip, download buttons */
+.report-bar {
+  border-top: none;
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  box-shadow: 0 -6px 24px rgba(20, 30, 50, 0.18);
+}
+
+.report-bar::before {
+  content: '';
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--navy), var(--red), var(--orange));
+}
+
+.ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cart-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 8px;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(23, 54, 93, 0.35);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.cart-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(23, 54, 93, 0.45);
+}
+
+.cart-badge {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  border-radius: 999px;
+}
+
+.cart-btn-text {
+  display: grid;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.cart-btn-text strong {
+  font-size: 14px;
+}
+
+.cart-btn-text small {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.date-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  color: var(--navy);
+}
+
+.date-chip:focus-within {
+  border-color: var(--orange);
+}
+
+.date-chip-text {
+  display: grid;
+  line-height: 1.15;
+}
+
+.date-chip-text small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.date-chip input {
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  padding: 0;
+  outline: none;
+}
+
+.report-actions {
+  align-items: center;
+}
+
+.clear-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+  padding: 6px 8px;
+}
+
+.dl-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.12s, filter 0.12s;
+}
+
+.dl-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.dl-btn:disabled {
+  opacity: 0.6;
+}
+
+.dl-excel {
+  background: linear-gradient(135deg, #2e9d5b, #1b7a43);
+}
+
+@media (max-width: 560px) {
+  .cart-btn {
+    flex: 1;
+  }
+  .date-chip {
+    flex: 1;
+  }
+  .report-actions .dl-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

@@ -8,25 +8,27 @@ const TITLE = 'Comparison of Words - الفاظ کا تقابلی جائزہ';
 const HEADERS = ['نمبر', 'اردو کا لفظ', 'عربی کا لفظ', 'ریفرنس', 'روٹ ورڈ'];
 
 export const COLOR = {
-  date: 'FFFF9900',
-  title: 'FF0B3C7D',
-  header: 'FFCC0000',
+  date: 'FFFE9001',
+  title: 'FF013676',
+  header: 'FFDA0202',
   white: 'FFFFFFFF',
 };
 
 // Each word group is shaded in one of these colours, cycling pink, yellow,
 // green. `number` is the slightly stronger tone used for the number column.
 export const GROUP_COLORS = [
-  { number: 'FFFFC0D0', body: 'FFFFD6E0' },
-  { number: 'FFFFEB99', body: 'FFFFF2BF' },
-  { number: 'FFC9EBC3', body: 'FFD9F2D4' },
+  { number: 'FFFEC3CE', body: 'FFFDD3DD' },
+  { number: 'FFFEEC95', body: 'FFFFF0AA' },
+  { number: 'FFC7EDC5', body: 'FFD1F0D0' },
 ];
 
-export const FONT = { latin: 'Calibri', urdu: 'Noori Nastaleeq', arabic: 'Noor e Huda' };
+// Family names exactly as embedded in the font files (see client/public/fonts).
+export const FONT = { latin: 'Calibri', urdu: 'Jameel Noori Nastaleeq', arabic: 'noorehuda' };
 
 const fill = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
 const center = { horizontal: 'center', vertical: 'middle' };
-const centerWrap = { ...center, wrapText: true };
+// Text is shrunk to fit its cell rather than wrapped or cropped.
+const centerFit = { ...center, shrinkToFit: true };
 const side = (style) => (style ? { style } : undefined);
 const border = (left, right, top, bottom) => ({
   left: side(left), right: side(right), top: side(top), bottom: side(bottom),
@@ -86,10 +88,10 @@ export async function buildReport(groups, { date = new Date() } = {}) {
   };
   const font = (name) => ({ name, size: 20, bold: true, color: { argb: COLOR.white } });
   const dp = dateParts(date);
-  banner(2, 30, { richText: [{ font: font(FONT.latin), text: `${dp.digits} ` }, { font: font(FONT.urdu), text: dp.month }] }, COLOR.date, 'medium');
-  banner(3, 34, { richText: [{ font: font(FONT.latin), text: 'Comparison of Words - ' }, { font: font(FONT.urdu), text: 'الفاظ کا تقابلی جائزہ' }] }, COLOR.title, 'medium');
+  banner(2, 38, { richText: [{ font: font(FONT.latin), text: `${dp.digits} ` }, { font: font(FONT.urdu), text: dp.month }] }, COLOR.date, 'medium');
+  banner(3, 38, { richText: [{ font: font(FONT.latin), text: 'Comparison of Words - ' }, { font: font(FONT.urdu), text: 'الفاظ کا تقابلی جائزہ' }] }, COLOR.title, 'medium');
 
-  ws.getRow(4).height = 36;
+  ws.getRow(4).height = 38;
   HEADERS.forEach((h, i) => {
     const col = 3 + i;
     const c = ws.getCell(4, col);
@@ -109,7 +111,9 @@ export async function buildReport(groups, { date = new Date() } = {}) {
 
     words.forEach((w, wi) => {
       const r = rowNo + wi;
-      ws.getRow(r).height = 32;
+      // Row heights follow the fonts' own line heights (Excel crops anything taller):
+      // noorehuda 1.86 x 20pt = 37pt, Jameel Noori Nastaleeq 1.69 x 20pt = 34pt.
+      ws.getRow(r).height = 40;
       const top = r === first ? 'medium' : 'thin';
       const bottom = r === last ? (gi === groups.length - 1 ? 'thick' : 'medium') : 'thin';
 
@@ -118,7 +122,7 @@ export async function buildReport(groups, { date = new Date() } = {}) {
         if (value != null) c.value = value;
         c.font = { name: fontName, size: 20, bold: true };
         c.fill = fill(color);
-        c.alignment = centerWrap;
+        c.alignment = centerFit;
         c.border = border(col === 3 ? 'thick' : 'medium', col === 7 ? 'thick' : 'medium', top, bottom);
       };
 

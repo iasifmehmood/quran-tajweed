@@ -51,13 +51,13 @@ async function postReport(path, groupIds, date, dataVersion) {
   return res;
 }
 
+// Full details (Arabic words, references, roots) of the selected groups.
+export async function fetchSelectedGroups(groupIds, dataVersion) {
+  const res = await postReport('/api/report/data', groupIds, undefined, dataVersion);
+  return (await res.json()).groups;
+}
+
 export async function downloadReport(groupIds, date, dataVersion) {
   const res = await postReport('/api/report', groupIds, date, dataVersion);
   saveBlob(await res.blob(), `Comparison_of_Words_${stamp(date)}.xlsx`);
-}
-
-export async function downloadReportJpg(groupIds, date, dataVersion) {
-  const res = await postReport('/api/report/data', groupIds, date, dataVersion);
-  const { renderReportJpg } = await import('./reportImage.js');
-  saveBlob(await renderReportJpg(await res.json()), `Comparison_of_Words_${stamp(date)}.jpg`);
 }
