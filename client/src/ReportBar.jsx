@@ -5,7 +5,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export default function ReportBar({ selected, onRemove, onClear, onDownload }) {
+export default function ReportBar({ selected, onRemove, onClear, onDownload, onDownloadJpg }) {
   const [date, setDate] = useState(today);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -13,11 +13,11 @@ export default function ReportBar({ selected, onRemove, onClear, onDownload }) {
 
   if (!selected.length) return null;
 
-  const download = async () => {
+  const download = (fn) => async () => {
     setBusy(true);
     setError(null);
     try {
-      await onDownload(date);
+      await fn(date);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -39,8 +39,11 @@ export default function ReportBar({ selected, onRemove, onClear, onDownload }) {
           <button className="ghost" onClick={onClear}>
             Clear
           </button>
-          <button className="primary" onClick={download} disabled={busy}>
+          <button className="primary" onClick={download(onDownload)} disabled={busy}>
             {busy ? 'Preparing…' : 'Download Excel'}
+          </button>
+          <button className="primary" onClick={download(onDownloadJpg)} disabled={busy}>
+            {busy ? 'Preparing…' : 'Download JPG'}
           </button>
         </div>
       </div>

@@ -7,17 +7,22 @@ const URDU_MONTHS = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئ
 const TITLE = 'Comparison of Words - الفاظ کا تقابلی جائزہ';
 const HEADERS = ['نمبر', 'اردو کا لفظ', 'عربی کا لفظ', 'ریفرنس', 'روٹ ورڈ'];
 
-const COLOR = {
-  date: 'FFE67E22',
-  title: 'FF17365D',
-  header: 'FFD00000',
-  number: 'FFE7E6E6',
-  urdu: 'FFF4E1E1',
-  arabic: 'FFFFF2CC',
-  reference: 'FFFFF2CC',
-  root: 'FFE2F0D9',
+export const COLOR = {
+  date: 'FFFF9900',
+  title: 'FF0B3C7D',
+  header: 'FFCC0000',
   white: 'FFFFFFFF',
 };
+
+// Each word group is shaded in one of these colours, cycling pink, yellow,
+// green. `number` is the slightly stronger tone used for the number column.
+export const GROUP_COLORS = [
+  { number: 'FFFFC0D0', body: 'FFFFD6E0' },
+  { number: 'FFFFEB99', body: 'FFFFF2BF' },
+  { number: 'FFC9EBC3', body: 'FFD9F2D4' },
+];
+
+export const FONT = { latin: 'Calibri', urdu: 'Noori Nastaleeq', arabic: 'Noor e Huda' };
 
 const fill = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
 const center = { horizontal: 'center', vertical: 'middle' };
@@ -31,6 +36,13 @@ const border = (left, right, top, bottom) => ({
 export function urduDateLabel(date) {
   return `${date.getFullYear()} ${date.getDate()}${URDU_MONTHS[date.getMonth()]}  `;
 }
+
+// Same label split into the digits (Calibri) and the Urdu month (Nastaleeq).
+export function dateParts(date) {
+  return { digits: `${date.getFullYear()} ${date.getDate()}`, month: `${URDU_MONTHS[date.getMonth()]}  ` };
+}
+
+export { TITLE, HEADERS };
 
 const formatReference = (ref) => (ref == null || ref === '' ? '' : `(${ref})`);
 
@@ -49,69 +61,72 @@ export async function buildReport(groups, { date = new Date() } = {}) {
   // exceljs omits a width of exactly 9 (its own default), which Excel would
   // then render at 8.43, so column C is nudged imperceptibly above 9.
   ws.columns = [
-    { width: 0.7109375 }, { width: 1.7109375 }, { width: 9.000001 }, { width: 18 },
-    { width: 25 }, { width: 15 }, { width: 18 }, { width: 1.7109375 },
+    { width: 0.7109375 }, { width: 0.7109375 }, { width: 8.000001 }, { width: 16 },
+    { width: 22 }, { width: 13 }, { width: 16 }, { width: 0.7109375 },
   ];
 
   ws.getRow(1).height = 2.45;
 
-  const banner = (rowNo, height, text, color, bottom) => {
+  const banner = (rowNo, height, value, color, bottom) => {
     ws.getRow(rowNo).height = height;
     // Each cell keeps its own border, as in the sample, so styles are applied
     // before merging and the merge must not copy the master's style over them.
     for (let col = 3; col <= 7; col++) {
       ws.getCell(rowNo, col).border = border(
-        col === 3 ? 'medium' : null, col === 7 ? 'medium' : null,
-        rowNo === 2 ? 'medium' : null, bottom,
+        col === 3 ? 'thick' : null, col === 7 ? 'thick' : null,
+        rowNo === 2 ? 'thick' : null, bottom,
       );
     }
     const c = ws.getCell(rowNo, 3);
-    c.value = text;
-    c.font = { name: 'Calibri', size: 18, bold: true, color: { argb: COLOR.white } };
+    c.value = value;
+    c.font = { name: FONT.latin, size: 20, bold: true, color: { argb: COLOR.white } };
     c.fill = fill(color);
     c.alignment = center;
     ws.mergeCellsWithoutStyle(rowNo, 3, rowNo, 7);
   };
-  banner(2, 28.15, urduDateLabel(date), COLOR.date, 'thin');
-  banner(3, 34.15, TITLE, COLOR.title, 'medium');
+  const font = (name) => ({ name, size: 20, bold: true, color: { argb: COLOR.white } });
+  const dp = dateParts(date);
+  banner(2, 30, { richText: [{ font: font(FONT.latin), text: `${dp.digits} ` }, { font: font(FONT.urdu), text: dp.month }] }, COLOR.date, 'medium');
+  banner(3, 34, { richText: [{ font: font(FONT.latin), text: 'Comparison of Words - ' }, { font: font(FONT.urdu), text: 'الفاظ کا تقابلی جائزہ' }] }, COLOR.title, 'medium');
 
-  ws.getRow(4).height = 24;
+  ws.getRow(4).height = 36;
   HEADERS.forEach((h, i) => {
     const col = 3 + i;
     const c = ws.getCell(4, col);
     c.value = h;
-    c.font = { name: 'Calibri', size: 18, bold: true, color: { argb: COLOR.white } };
+    c.font = { name: FONT.urdu, size: 20, bold: true, color: { argb: COLOR.white } };
     c.fill = fill(COLOR.header);
     c.alignment = center;
-    c.border = border(col === 3 ? 'medium' : 'thin', col === 7 ? 'medium' : 'thin', 'medium', 'medium');
+    c.border = border(col === 3 ? 'thick' : 'medium', col === 7 ? 'thick' : 'medium', 'medium', 'medium');
   });
 
   let rowNo = 5;
   groups.forEach((g, gi) => {
     const words = g.words.length ? g.words : [{ arabic: null, reference: null, root: null }];
+    const palette = GROUP_COLORS[gi % GROUP_COLORS.length];
     const first = rowNo;
     const last = rowNo + words.length - 1;
 
     words.forEach((w, wi) => {
       const r = rowNo + wi;
-      ws.getRow(r).height = 30;
+      ws.getRow(r).height = 32;
       const top = r === first ? 'medium' : 'thin';
-      const bottom = r === last ? 'medium' : 'thin';
+      const bottom = r === last ? (gi === groups.length - 1 ? 'thick' : 'medium') : 'thin';
 
       const put = (col, value, fontName, color) => {
         const c = ws.getCell(r, col);
         if (value != null) c.value = value;
-        c.font = { name: fontName, size: 18, bold: true };
+        c.font = { name: fontName, size: 20, bold: true };
         c.fill = fill(color);
         c.alignment = centerWrap;
-        c.border = border(col === 3 ? 'medium' : 'thin', col === 7 ? 'medium' : 'thin', top, bottom);
+        c.border = border(col === 3 ? 'thick' : 'medium', col === 7 ? 'thick' : 'medium', top, bottom);
       };
 
-      put(3, wi === 0 ? gi + 1 : null, 'Calibri', COLOR.number);
-      put(4, wi === 0 ? g.word_urdu : null, 'Arial', COLOR.urdu);
-      put(5, w.arabic, 'Arial', COLOR.arabic);
-      put(6, formatReference(w.reference), 'Calibri', COLOR.reference);
-      put(7, w.root, 'Arial', COLOR.root);
+      put(3, wi === 0 ? gi + 1 : null, FONT.latin, palette.number);
+      put(4, wi === 0 ? g.word_urdu : null, FONT.urdu, palette.body);
+      put(5, w.arabic, FONT.arabic, palette.body);
+      put(6, formatReference(w.reference), FONT.latin, palette.body);
+      put(7, w.root, FONT.arabic, palette.body);
     });
 
     if (last > first) {

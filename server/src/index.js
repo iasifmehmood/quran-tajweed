@@ -4,7 +4,7 @@ import path from 'node:path';
 import { openDb } from './db.js';
 import { importWorkbook } from './import.js';
 import { search, getGroups, stats, roots } from './repo.js';
-import { buildReport } from './report.js';
+import { buildReport, dateParts } from './report.js';
 import { uploadRouter } from './upload.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -37,38 +37,51 @@ app.get('/api/groups/:id', (req, res) => {
   res.json(group);
 });
 
-// Body: { groupIds: number[], date?: "YYYY-MM-DD" }. Groups appear in the
-// order given, numbered 1..n like the formatted sample.
+// Body: { groupIds: number[], date?: "YYYY-MM-DD", dataVersion? }. Groups
+// appear in the order given, numbered 1..n like the formatted sample.
+// Returns { ordered, date }, or sends an error response and returns null.
+function resolveReport(req, res) {
+  const ids = Array.isArray(req.body?.groupIds)
+    ? req.body.groupIds.map(Number).filter(Number.isInteger)
+    : [];
+  if (!ids.length) return void res.status(400).json({ error: 'Select at least one word group.' });
+  if (ids.length > 1000) return void res.status(400).json({ error: 'Too many groups.' });
+  // Group ids are reassigned when the data is replaced, so a selection made
+  // before an upload must not be applied to the new data.
+  const { dataVersion } = req.body;
+  if (dataVersion && dataVersion !== stats(db).importedAt) {
+    return void res.status(409).json({ error: 'The word data was updated after you made this selection. Please reload and select again.' });
+  }
+
+  const byId = new Map(getGroups(db, ids).map((g) => [g.id, g]));
+  const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+
+  let date = new Date();
+  if (typeof req.body.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.body.date)) {
+    const [y, m, d] = req.body.date.split('-').map(Number);
+    date = new Date(y, m - 1, d);
+  }
+  return { ordered, date };
+}
+
 app.post('/api/report', async (req, res, next) => {
   try {
-    const ids = Array.isArray(req.body?.groupIds)
-      ? req.body.groupIds.map(Number).filter(Number.isInteger)
-      : [];
-    if (!ids.length) return res.status(400).json({ error: 'Select at least one word group.' });
-    if (ids.length > 1000) return res.status(400).json({ error: 'Too many groups.' });
-    // Group ids are reassigned when the data is replaced, so a selection made
-    // before an upload must not be applied to the new data.
-    const { dataVersion } = req.body;
-    if (dataVersion && dataVersion !== stats(db).importedAt) {
-      return res.status(409).json({ error: 'The word data was updated after you made this selection. Please reload and select again.' });
-    }
-
-    const byId = new Map(getGroups(db, ids).map((g) => [g.id, g]));
-    const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
-
-    let date = new Date();
-    if (typeof req.body.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.body.date)) {
-      const [y, m, d] = req.body.date.split('-').map(Number);
-      date = new Date(y, m - 1, d);
-    }
-
-    const buffer = await buildReport(ordered, { date });
+    const r = resolveReport(req, res);
+    if (!r) return;
+    const buffer = await buildReport(r.ordered, { date: r.date });
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', 'attachment; filename="Comparison_of_Words.xlsx"');
     res.send(Buffer.from(buffer));
   } catch (err) {
     next(err);
   }
+});
+
+// Same selection as the Excel report, as JSON, for the browser to draw the JPG.
+app.post('/api/report/data', (req, res) => {
+  const r = resolveReport(req, res);
+  if (!r) return;
+  res.json({ date: dateParts(r.date), groups: r.ordered.map((g) => ({ word_urdu: g.word_urdu, words: g.words })) });
 });
 
 if (fs.existsSync(CLIENT_DIST)) {

@@ -28,20 +28,36 @@ export function uploadWorkbook(file, key, { dryRun }) {
   }).then(json);
 }
 
-export async function downloadReport(groupIds, date, dataVersion) {
-  const res = await fetch('/api/report', {
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+const stamp = (date) => date || new Date().toISOString().slice(0, 10);
+
+async function postReport(path, groupIds, date, dataVersion) {
+  const res = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ groupIds, date, dataVersion }),
   });
   if (!res.ok) await json(res);
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Comparison_of_Words_${date || new Date().toISOString().slice(0, 10)}.xlsx`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  return res;
+}
+
+export async function downloadReport(groupIds, date, dataVersion) {
+  const res = await postReport('/api/report', groupIds, date, dataVersion);
+  saveBlob(await res.blob(), `Comparison_of_Words_${stamp(date)}.xlsx`);
+}
+
+export async function downloadReportJpg(groupIds, date, dataVersion) {
+  const res = await postReport('/api/report/data', groupIds, date, dataVersion);
+  const { renderReportJpg } = await import('./reportImage.js');
+  saveBlob(await renderReportJpg(await res.json()), `Comparison_of_Words_${stamp(date)}.jpg`);
 }

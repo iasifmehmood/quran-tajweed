@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { searchGroups, fetchStats, downloadReport } from './api.js';
+import { searchGroups, fetchStats, downloadReport, downloadReportJpg } from './api.js';
 import ArabicKeyboard from './ArabicKeyboard.jsx';
 import GroupCard from './GroupCard.jsx';
 import ReportBar from './ReportBar.jsx';
@@ -254,6 +254,7 @@ export default function App() {
         onRemove={(id) => setSelected((cur) => cur.filter((s) => s.id !== id))}
         onClear={() => setSelected([])}
         onDownload={(date) => downloadReport(selected.map((s) => s.id), date, selectionVersion)}
+        onDownloadJpg={(date) => downloadReportJpg(selected.map((s) => s.id), date, selectionVersion)}
       />
     </div>
   );
