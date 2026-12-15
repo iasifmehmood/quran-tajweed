@@ -10,7 +10,10 @@ function quranLink(ref) {
   return s >= 1 && s <= 114 ? `https://quran.com/${s}/${a}` : null;
 }
 
-export default function GroupCard({ group, matched, selected, onToggle, onSearch }) {
+const editedLabel = (iso) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export default function GroupCard({ group, matched, selected, onToggle, onSearch, onEdit }) {
   const [open, setOpen] = useState(false);
   const hasExplanations = group.words.some((w) => w.translation_urdu || w.translation_eng);
 
@@ -24,6 +27,14 @@ export default function GroupCard({ group, matched, selected, onToggle, onSearch
           <div className="urdu-word ur">{group.word_urdu}</div>
           <div className="english-word">{group.word_english}</div>
         </div>
+        {onEdit && (
+          <button className="edit-btn" onClick={onEdit} title="Edit this card" aria-label="Edit card">
+            <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            Edit
+          </button>
+        )}
         <label className="pick">
           <input type="checkbox" checked={selected} onChange={onToggle} />
           <span>{selected ? 'In report' : 'Add to report'}</span>
@@ -77,6 +88,11 @@ export default function GroupCard({ group, matched, selected, onToggle, onSearch
         <span className="meta">
           {group.assigned_to && <>Assigned to {group.assigned_to}</>}
           {group.date_assigned && <> · {group.date_assigned}</>}
+          {group.edited_at && (
+            <span className="edited" title={new Date(group.edited_at).toLocaleString()}>
+              {(group.assigned_to || group.date_assigned) && ' · '}Edited on {editedLabel(group.edited_at)}
+            </span>
+          )}
         </span>
         {hasExplanations && (
           <button className="link-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>

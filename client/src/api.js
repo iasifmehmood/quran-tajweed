@@ -15,6 +15,15 @@ export function fetchStats() {
   return fetch('/api/stats').then(json);
 }
 
+// Saves edits to one card; the key is the same one used for "Update data".
+export function saveGroup(id, payload, key) {
+  return fetch(`/api/groups/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Upload-Key': key },
+    body: JSON.stringify(payload),
+  }).then(json);
+}
+
 // dryRun validates the workbook and returns its counts without saving anything.
 export function uploadWorkbook(file, key, { dryRun }) {
   return fetch(`/api/admin/upload${dryRun ? '?dryRun=1' : ''}`, {

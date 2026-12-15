@@ -4,6 +4,7 @@ import ArabicKeyboard from './ArabicKeyboard.jsx';
 import GroupCard from './GroupCard.jsx';
 import ReportBar from './ReportBar.jsx';
 import UploadDialog from './UploadDialog.jsx';
+import EditDialog from './EditDialog.jsx';
 
 const TYPES = [
   { id: 'all', label: 'All', hint: 'Search everywhere' },
@@ -45,6 +46,7 @@ export default function App() {
   const [stats, setStats] = useState(null);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [reloadToken, setReloadToken] = useState(0);
   const initialSelection = useMemo(loadSelection, []);
   const [selectionVersion, setSelectionVersion] = useState(initialSelection.version);
@@ -115,6 +117,14 @@ export default function App() {
       return [...cur, ...extra];
     });
 
+  // Swap the saved card into the results and keep its report label current.
+  const applyEdited = (g) => {
+    setResult((r) => ({ ...r, groups: r.groups.map((x) => (x.id === g.id ? g : x)) }));
+    setSelected((cur) =>
+      cur.map((s) => (s.id === g.id ? { ...s, label: g.word_urdu ?? g.word_english ?? `#${g.serial}` } : s)),
+    );
+  };
+
   const searchFor = (q, t) => {
     setQuery(q);
     setType(t);
@@ -163,6 +173,8 @@ export default function App() {
           )}
         </div>
       </header>
+
+      {editing && <EditDialog group={editing} onClose={() => setEditing(null)} onSaved={applyEdited} />}
 
       {showUpload && (
         <UploadDialog
@@ -244,6 +256,7 @@ export default function App() {
               selected={selectedIds.has(g.id)}
               onToggle={() => toggle(g)}
               onSearch={searchFor}
+              onEdit={stats?.uploadEnabled ? () => setEditing(g) : undefined}
             />
           ))}
         </div>

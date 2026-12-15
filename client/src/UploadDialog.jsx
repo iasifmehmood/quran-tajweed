@@ -92,7 +92,7 @@ export default function UploadDialog({ stats, onClose, onReplaced }) {
           <p className="muted small">
             Upload the full <em>Comparative Study of Words Database</em> workbook. All current data
             {stats ? ` (${stats.groups} groups, ${stats.words} words)` : ''} will be deleted and replaced with the
-            contents of the file, exactly as entered. The first sheet must keep the same header row.
+            contents of the file, exactly as entered. Any cards edited in the app are replaced too (a copy of the database is kept in data/backups first). The first sheet must keep the same header row.
           </p>
 
           <label className="field">

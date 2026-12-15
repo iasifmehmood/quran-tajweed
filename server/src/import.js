@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
-import { openDb, XLSX_PATH } from './db.js';
+import { openDb, XLSX_PATH, backupEditedDb } from './db.js';
 import { cellText } from './cellText.js';
 import { normalizeArabic, normalizeRoot, extractRefs } from './normalize.js';
 
@@ -129,6 +129,8 @@ export async function parseWorkbook(source) {
  * either the whole new data set is saved, or the old data stays untouched.
  */
 export function replaceData(db, parsed, { mtime, sourceFile }) {
+  const saved = backupEditedDb(db);
+  if (saved) console.log(`Manual edits exist; database copy saved to ${saved} before replacing the data.`);
   db.exec('BEGIN');
   try {
     db.exec('DELETE FROM words; DELETE FROM groups;');

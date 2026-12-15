@@ -6,6 +6,8 @@ import { importWorkbook } from './import.js';
 import { search, getGroups, stats, roots } from './repo.js';
 import { buildReport, dateParts } from './report.js';
 import { xlsxToJpg } from './jpg.js';
+import { updateGroup, EditError } from './edit.js';
+import { keyMatches } from './upload.js';
 import { uploadRouter } from './upload.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -36,6 +38,21 @@ app.get('/api/groups/:id', (req, res) => {
   const [group] = getGroups(db, [Number(req.params.id)]);
   if (!group) return res.status(404).json({ error: 'Group not found' });
   res.json(group);
+});
+
+// Save edits to a card. Protected by the same key as "Update data".
+app.put('/api/groups/:id', (req, res, next) => {
+  try {
+    if (!process.env.UPLOAD_KEY) return res.status(503).json({ error: 'Editing is disabled: UPLOAD_KEY is not set on the server.' });
+    if (!keyMatches(req.get('x-upload-key'))) return res.status(401).json({ error: 'The edit key is incorrect.' });
+    const id = Number(req.params.id);
+    updateGroup(db, id, req.body ?? {});
+    const [group] = getGroups(db, [id]);
+    res.json(group);
+  } catch (err) {
+    if (err instanceof EditError) return res.status(400).json({ error: err.message });
+    next(err);
+  }
 });
 
 // Body: { groupIds: number[], date?: "YYYY-MM-DD", dataVersion? }. Groups

@@ -84,7 +84,12 @@ export function getGroups(db, ids) {
   const words = db.prepare(`SELECT * FROM words WHERE group_id IN (${ph}) ORDER BY group_id, position`).all(...ids);
   const byGroup = new Map(groups.map((g) => [g.id, { ...shapeGroup(g), words: [] }]));
   for (const w of words) byGroup.get(w.group_id).words.push(shapeWord(w));
-  return groups.map((g) => byGroup.get(g.id));
+  return groups.map((g) => {
+    const out = byGroup.get(g.id);
+    // The card shows the most recent edit made to the group or any of its words.
+    out.edited_at = [out.edited_at, ...out.words.map((w) => w.edited_at)].filter(Boolean).sort().pop() ?? null;
+    return out;
+  });
 }
 
 function shapeGroup(g) {
@@ -96,6 +101,7 @@ function shapeGroup(g) {
     assigned_to: g.assigned_to,
     date_assigned: g.date_assigned,
     sheet_row: g.sheet_row,
+    edited_at: g.edited_at,
   };
 }
 
@@ -108,6 +114,7 @@ function shapeWord(w) {
     reference: w.reference,
     translation_urdu: w.translation_urdu,
     translation_eng: w.translation_eng,
+    edited_at: w.edited_at,
     raw: JSON.parse(w.raw_json),
   };
 }

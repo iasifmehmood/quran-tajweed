@@ -13,7 +13,7 @@ import { stats } from './repo.js';
 const MAX_BYTES = 25 * 1024 * 1024;
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 
-function keyMatches(given) {
+export function keyMatches(given) {
   const expected = process.env.UPLOAD_KEY;
   if (!expected || typeof given !== 'string') return false;
   const a = crypto.createHash('sha256').update(given).digest();
