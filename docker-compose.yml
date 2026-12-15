@@ -4,7 +4,10 @@ services:
     image: quran-words:latest
     container_name: quran-words
     ports:
-      - "9000:3000"
+      # Bound to localhost only: HTTPS is terminated by the reverse proxy
+      # (nginx/Caddy/...) which forwards to this port. Override HOST_PORT in .env
+      # (server uses 19000; default 9000 works for local http://localhost:9000).
+      - "127.0.0.1:${HOST_PORT:-9000}:3000"
     environment:
       # Key required to replace the data through "Update data" in the app.
       # Set it in the .env file next to this file. If empty, uploading is disabled.

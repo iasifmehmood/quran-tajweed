@@ -14,6 +14,8 @@ await importWorkbook();
 const db = openDb();
 
 const app = express();
+// Behind an HTTPS reverse proxy: trust X-Forwarded-* so req.protocol/ip are correct.
+app.set('trust proxy', 1);
 app.use('/api/admin', uploadRouter(db));
 app.use(express.json({ limit: '1mb' }));
 
