@@ -6,7 +6,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export default function ReportBar({ selected, onRemove, onClear, onDownload, dataVersion }) {
+export default function ReportBar({ selected, onRemove, onClear, onDownload, onDownloadJpg, dataVersion }) {
   const [date, setDate] = useState(today);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -57,6 +57,12 @@ export default function ReportBar({ selected, onRemove, onClear, onDownload, dat
               <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" />
             </svg>
             {busy ? 'Preparing…' : 'Download Excel'}
+          </button>
+          <button className="dl-btn dl-jpg" onClick={download(onDownloadJpg)} disabled={busy}>
+            <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" />
+            </svg>
+            {busy ? 'Preparing…' : 'Download JPG'}
           </button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { openDb } from './db.js';
 import { importWorkbook } from './import.js';
 import { search, getGroups, stats, roots } from './repo.js';
 import { buildReport, dateParts } from './report.js';
+import { xlsxToJpg } from './jpg.js';
 import { uploadRouter } from './upload.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -72,6 +73,20 @@ app.post('/api/report', async (req, res, next) => {
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', 'attachment; filename="Comparison_of_Words.xlsx"');
     res.send(Buffer.from(buffer));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// The Excel report printed by LibreOffice and returned as one JPG.
+app.post('/api/report/jpg', async (req, res, next) => {
+  try {
+    const r = resolveReport(req, res);
+    if (!r) return;
+    const jpg = await xlsxToJpg(Buffer.from(await buildReport(r.ordered, { date: r.date })));
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Content-Disposition', 'attachment; filename="Comparison_of_Words.jpg"');
+    res.send(jpg);
   } catch (err) {
     next(err);
   }

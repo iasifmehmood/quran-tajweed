@@ -13,6 +13,14 @@ ENV NODE_ENV=production \
     DATA_DIR=/app/data \
     CLIENT_DIST=/app/client/dist \
     NODE_NO_WARNINGS=1
+# LibreOffice prints the Excel report to PDF for the JPG download; the report
+# fonts are installed so the picture matches the workbook (Carlito stands in
+# for Calibri with identical metrics).
+USER root
+RUN apk add --no-cache libreoffice-calc libreoffice-writer poppler-utils fontconfig font-carlito ttf-dejavu
+COPY fonts/*.ttf /usr/share/fonts/report/
+RUN fc-cache -f
+
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json* ./
 RUN npm install --omit=dev --no-audit --no-fund

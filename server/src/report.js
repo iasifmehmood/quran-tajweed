@@ -41,7 +41,7 @@ export function urduDateLabel(date) {
 
 // Same label split into the digits (Calibri) and the Urdu month (Nastaleeq).
 export function dateParts(date) {
-  return { digits: `${date.getFullYear()} ${date.getDate()}`, month: `${URDU_MONTHS[date.getMonth()]}  ` };
+  return { day: String(date.getDate()), month: URDU_MONTHS[date.getMonth()], year: String(date.getFullYear()) };
 }
 
 export { TITLE, HEADERS };
@@ -88,7 +88,13 @@ export async function buildReport(groups, { date = new Date() } = {}) {
   };
   const font = (name) => ({ name, size: 20, bold: true, color: { argb: COLOR.white } });
   const dp = dateParts(date);
-  banner(2, 38, { richText: [{ font: font(FONT.latin), text: `${dp.digits} ` }, { font: font(FONT.urdu), text: dp.month }] }, COLOR.date, 'medium');
+  // Displays as: day (right), month name, year (left), i.e. 15 دسمبر 2026 read
+  // right to left. The runs are stored in left-to-right display order.
+  banner(2, 38, { richText: [
+    { font: font(FONT.latin), text: `${dp.year} ` },
+    { font: font(FONT.urdu), text: dp.month },
+    { font: font(FONT.latin), text: `‎ ${dp.day}` }, // LRM keeps the day to the right of the month
+  ] }, COLOR.date, 'medium');
   banner(3, 38, { richText: [{ font: font(FONT.latin), text: 'Comparison of Words - ' }, { font: font(FONT.urdu), text: 'الفاظ کا تقابلی جائزہ' }] }, COLOR.title, 'medium');
 
   ws.getRow(4).height = 38;
@@ -141,7 +147,7 @@ export async function buildReport(groups, { date = new Date() } = {}) {
   });
 
   ws.getRow(rowNo).height = 3.6;
-  ws.pageSetup = { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 };
+  ws.pageSetup = { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, horizontalCentered: true, margins: { left: 0.2, right: 0.2, top: 0.3, bottom: 0.3, header: 0, footer: 0 } };
   ws.pageSetup.printArea = `B1:H${rowNo}`;
 
   return wb.xlsx.writeBuffer();

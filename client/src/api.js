@@ -61,3 +61,8 @@ export async function downloadReport(groupIds, date, dataVersion) {
   const res = await postReport('/api/report', groupIds, date, dataVersion);
   saveBlob(await res.blob(), `Comparison_of_Words_${stamp(date)}.xlsx`);
 }
+
+export async function downloadReportJpg(groupIds, date, dataVersion) {
+  const res = await postReport('/api/report/jpg', groupIds, date, dataVersion);
+  saveBlob(await res.blob(), `Comparison_of_Words_${stamp(date)}.jpg`);
+}
