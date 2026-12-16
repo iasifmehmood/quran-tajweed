@@ -1019,6 +1019,12 @@ button {
 
 .edit-body {
   overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* rows must keep their full content height (overflow:hidden children
+     would otherwise be squeezed and hide the later words) */
+  grid-auto-rows: max-content;
+  align-content: start;
   padding: 14px 16px;
   display: grid;
   gap: 14px;
